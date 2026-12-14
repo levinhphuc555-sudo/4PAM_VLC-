@@ -24,7 +24,7 @@ Kho lưu trữ này chứa mã nguồn MATLAB, dữ liệu thực nghiệm và b
 └── results/
     ├── data/                           # Chứa file kết quả .mat, .csv và .json
     └── figures/                        # Chứa 9 biểu đồ kết quả độ phân giải cao (.png)
-
+```
 ## 3. Các cải tiến và bổ sung so với mã nguồn tham khảo
 1. **Tăng độ phân giải thống kê:** Nâng số ký tự mô phỏng lên `N = 200.000` (tương đương `400.000 bit`) và kéo dài dải quét SNR từ `0 dB` đến `36 dB` (bước `2 dB`) để đo chính xác vùng BER thấp tới `10^-5`.
 2. **Cố định hạt giống ngẫu nhiên (`rng`):** Sử dụng độc lập `rng(1)` cho chuỗi dữ liệu phát và `rng(2)` cho chuỗi nhiễu AWGN nhằm bảo đảm tính tái lập tuyệt đối giữa các lần chạy.
