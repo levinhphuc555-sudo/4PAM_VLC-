@@ -24,3 +24,21 @@ Kho lưu trữ này chứa mã nguồn MATLAB, dữ liệu thực nghiệm và b
 └── results/
     ├── data/                           # Chứa file kết quả .mat, .csv và .json
     └── figures/                        # Chứa 9 biểu đồ kết quả độ phân giải cao (.png)
+
+## 3. Các cải tiến và bổ sung so với mã nguồn tham khảo
+1. **Tăng độ phân giải thống kê:** Nâng số ký tự mô phỏng lên `N = 200.000` (tương đương `400.000 bit`) và kéo dài dải quét SNR từ `0 dB` đến `36 dB` (bước `2 dB`) để đo chính xác vùng BER thấp tới `10^-5`.
+2. **Cố định hạt giống ngẫu nhiên (`rng`):** Sử dụng độc lập `rng(1)` cho chuỗi dữ liệu phát và `rng(2)` cho chuỗi nhiễu AWGN nhằm bảo đảm tính tái lập tuyệt đối giữa các lần chạy.
+3. **Bổ sung bộ cân bằng tuyến tính FIR:** Xây dựng bộ cân bằng dựa trên bài toán bình phương tối thiểu `(X_train' * X_train) \ (X_train' * d_train)`, tách bạch hoàn toàn tập huấn luyện (`2.000` ký tự đầu) và tập kiểm tra (`197.996` ký tự).
+4. **Mở rộng kịch bản khảo sát vật lý:** Bổ sung phép đo SNR penalty tại `BER = 10^-3`, khảo sát tỷ số băng thông chuẩn hóa `B_LED/Rs`, khảo sát tốc độ truyền `Rs` từ `5` đến `40 Mbaud`, mô hình LED hai cực nối tiếp và biểu đồ mắt lấy mẫu vượt mức `8 mẫu/ký tự`.
+
+## 4. Tham số mô phỏng chính (`cau_hinh.m`)
+* **Điều chế:** 4-PAM với 4 mức biên độ `{1, 3, 5, 7}`, ánh xạ mã Gray (`00 -> 1`, `01 -> 3`, `11 -> 5`, `10 -> 7`).
+* **Công suất tham chiếu đầu phát:** `P_ref = 5` (phương sai của bốn mức phát quanh trung bình `4`).
+* **Tốc độ ký hiệu mặc định:** `Rs = 10 Mbaud` (`Ts = 100 ns`).
+* **Mô hình kênh LED:** Bộ lọc thông thấp bậc một `s[k] = alpha*s[k-1] + (1-alpha)*a[k]` với `alpha = exp(-2*pi*B_LED*Ts)`.
+* **Bộ cân bằng mặc định:** FIR tuyến tính `5 tap`, huấn luyện trên `1.996` cửa sổ hợp lệ.
+
+## 5. Hướng dẫn cài đặt và tái tạo kết quả
+1. Mở **MATLAB** (phiên bản R2020b trở lên) và trỏ thư mục làm việc (`Current Folder`) về thư mục gốc của dự án.
+2. Chạy lệnh sau trong Command Window: `run_all_experiments`
+3. Toàn bộ 9 biểu đồ độ phân giải 300 DPI sẽ được xuất vào `results/figures/` và 7 tệp dữ liệu (`.mat`, `.csv`, `.json`) sẽ được lưu tại `results/data/`.
