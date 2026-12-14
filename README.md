@@ -1,22 +1,26 @@
-# Đồ án 2. Mô phỏng 4-PAM trong hệ thống VLC
+# Mô phỏng Hệ thống 4-PAM VLC Giới hạn Băng thông LED và Cân bằng Tuyến tính FIR
 
-Đồ án dùng MATLAB để khảo sát ảnh hưởng của băng thông LED đến tỉ lệ lỗi bit (BER) và đánh giá bộ cân bằng tuyến tính FIR tại bộ thu. Mô hình chính sử dụng một khâu thông thấp bậc một để mô phỏng đáp ứng của LED.
+Kho lưu trữ này chứa mã nguồn MATLAB, dữ liệu thực nghiệm và biểu đồ phục vụ đồ án nghiên cứu về suy giảm tỷ lệ lỗi bit (BER) do nhiễu liên ký hiệu (ISI) trong hệ thống truyền thông ánh sáng nhìn thấy (VLC) điều chế 4-PAM và giải pháp cân bằng tuyến tính FIR.
 
-## Cách chạy
+## 1. Thông tin thực hiện
+* **Sinh viên thực hiện:** Lê Vĩnh Phúc (MSSV: 2312685)
+* **Đơn vị:** Khoa Điện - Điện tử, Trường Đại học Bách khoa - ĐHQG-HCM
+* **Mã nguồn tham khảo nền tảng:** [fbs2112/Visible-Light-Communication](https://github.com/fbs2112/Visible-Light-Communication)
 
-Tải các file `.m` về cùng một thư mục. Trong MATLAB, chọn thư mục đó làm **Current Folder**, mở file `chay_*.m` cần khảo sát và bấm **Run**. Các script tự nạp cấu hình cần thiết. File `chay_05_snr_muc_tieu.m` tự chạy file 03 và 04 để lấy dữ liệu BER.
-
-## Các phép khảo sát
-
-1. `chay_01_ber_khong_can_bang.m` vẽ BER theo SNR với LED 3 MHz và 5 MHz khi chưa cân bằng.
-2. `chay_02_bang_thong_khong_can_bang.m` khảo sát BER theo băng thông LED chuẩn hóa tại SNR 15 dB.
-3. `chay_03_baseline.m` so sánh LED 3 MHz với mô hình LED gần lý tưởng.
-4. `chay_04_can_bang_5_tap.m` so sánh BER trước và sau cân bằng FIR 5 tap.
-5. `chay_05_snr_muc_tieu.m` ước lượng SNR cần để đạt BER bằng 0,001.
-6. `chay_06_so_tap.m` khảo sát ảnh hưởng của số tap đến BER.
-7. `chay_07_so_tap_hai_cuc.m` lặp lại khảo sát số tap với mô hình gồm hai khâu thông thấp nối tiếp.
-8. `chay_08_eye_diagram.m` vẽ eye diagram trước và sau cân bằng FIR 5 tap tại băng thông LED 2,5 MHz và SNR 30 dB.
-9. `chay_09_ber_theo_Rs.m` khảo sát BER theo tốc độ symbol. SNR tham chiếu là 15 dB tại 10 Mbaud và phương sai nhiễu tăng theo tốc độ symbol.
-10. `chay_10_bang_thong_co_can_bang.m` so sánh BER trước và sau cân bằng theo băng thông LED chuẩn hóa tại SNR 15 dB.
-
-File `cau_hinh.m` tạo chuỗi 200.000 symbol 4-PAM và chứa các tham số dùng chung. Tốc độ symbol mặc định là 10 Mbaud.
+## 2. Cấu trúc thư mục dự án
+```text
+├── cau_hinh.m                          # Khai báo tham số hệ thống, tạo chuỗi 4-PAM và mã hóa Gray
+├── chay_01_ber_khong_can_bang.m        # Khảo sát BER theo SNR (LED 3 MHz và 5 MHz, chưa cân bằng)
+├── chay_02_bang_thong_khong_can_bang.m # Khảo sát BER theo tỷ số B_LED/Rs tại SNR = 15 dB
+├── chay_03_baseline.m                  # So sánh LED 3 MHz với kênh tham chiếu gần lý tưởng (1 GHz)
+├── chay_04_can_bang_5_tap.m            # Đánh giá bộ cân bằng FIR 5 tap (Least Squares) theo SNR
+├── chay_05_snr_muc_tieu.m              # Nội suy SNR cần thiết tại ngưỡng BER = 10^-3 và tính SNR penalty
+├── chay_06_so_tap.m                    # Khảo sát ảnh hưởng của số tap (1 đến 21) trên LED 1 cực
+├── chay_07_so_tap_hai_cuc.m            # Khảo sát số tap trên kênh LED 2 cực nối tiếp (mỗi cực 2 MHz)
+├── chay_08_eye_diagram.m               # Vẽ biểu đồ mắt (oversampling 8x) trước và sau cân bằng
+├── chay_09_ber_theo_Rs.m               # Đánh giá BER khi mở rộng tốc độ ký hiệu Rs (5 đến 40 Mbaud)
+├── chay_10_bang_thong_co_can_bang.m    # So sánh BER trước và sau cân bằng 5 tap theo tỷ số B_LED/Rs
+├── run_all_experiments.m               # Script tổng hợp chạy toàn bộ 10 kịch bản và xuất dữ liệu/hình ảnh
+└── results/
+    ├── data/                           # Chứa file kết quả .mat, .csv và .json
+    └── figures/                        # Chứa 9 biểu đồ kết quả độ phân giải cao (.png)
